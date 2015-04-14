@@ -42,7 +42,8 @@ Welcome to the **team-migrations-common** wiki!
 ; This file is a example of using different filters and operations.
 
 [migration]
-; The time stamp of the file. Used when sorting migrations for adding or rollback.
+; The time stamp of the file.
+; Used when sorting migrations for adding or rollback.
 created="2015-04-07 17:15 +0300"
 ; Flag designation migration which makes invariable changes.
 permanent=false
