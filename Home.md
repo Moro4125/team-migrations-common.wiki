@@ -21,8 +21,46 @@ Welcome to the **team-migrations-common** wiki!
 
 ## Требования
 
-* возможность отката изменений в структуре хранила данных
+* возможность отката изменений в структуре хранилища данных
 * автоматическое применении или откат миграций, в зависимости от состояния кода и версии хранилища данных
 * фильтрация миграций, в зависимости от внутренних и внешних факторов
 * запрет на откат необратимой миграции и миграций, предшествующих ей
+* работа с разными хранилищами данных
 
+## Реализация
+
+Программный пакет **moro/team-migrations-common** готов для подключения к проекту по средствам менеджера пакетов **[Composer](https://getcomposer.org/)** и размещён на сайте **[packagist.org](https://packagist.org/packages/moro/team-migrations-common)**.
+
+### Формат файлов миграции
+
+В качестве основного файла миграции выступает файл формата *INI*. Он содержит секции настроек миграции, условий фильтрации, списка шагов применения и отката.
+
+Пример файла:
+
+``` ini
+; This migration adds a directory "storage" in the VCS ignore file.
+; This file is a example of using different filters and operations.
+
+[migration]
+; The time stamp of the file. Used when sorting migrations for adding or rollback.
+created="2015-04-07 17:15 +0300"
+; Flag designation migration which makes invariable changes.
+permanent=false
+
+[filters]
+; Checking name of environment (can use mask here).
+environment="production.% or not production.%"
+; Checking of the existence of another active migration.
+migration="initialization.files.storage"
+; Check for service in the container.
+service="team-migrations.files-storage"
+; Check availability of the module (can use mask here).
+module="moro/team-migrations-common and symfony/%"
+
+[actions]
+; Because service definition not exists in section "migration",
+; we must define it for every linked script in actions section.
+a001="files-storage:scripts/init.vcs.ignore.php"
+; This is rollback script for migration script in "a001".
+r001="files-storage:scripts/free.vcs.ignore.php"
+```
