@@ -38,7 +38,6 @@ Welcome to the **team-migrations-common** wiki!
 Пример файла:
 
 ``` ini
-; This migration adds a directory "storage" in the VCS ignore file.
 ; This file is a example of using different filters and operations.
 
 [migration]
