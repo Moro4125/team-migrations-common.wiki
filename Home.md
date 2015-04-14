@@ -33,34 +33,44 @@ Welcome to the **team-migrations-common** wiki!
 
 ### Формат файлов миграции
 
-В качестве основного файла миграции выступает файл формата *INI*. Он содержит секции настроек миграции, условий фильтрации, списка шагов применения и отката.
+В качестве основного файла миграции выступает файл формата *INI*. Он содержит секции настроек миграции, условий фильтрации, списка шагов применения и отката миграции.
 
-Пример файла:
+Для каждого файла миграции определяется пакет, к которому он относится. Пакеты, в структуре проекта, находятся по наличию в них файла *composer.json*, из которого и берётся название пакета.
+
+Полное название миграции получается из объединения названия пакета и имени основного файла миграции. Разделителем для них служит символ «**:**». Т.е. в файле *example.ini* пакета *moro/team-migrations-common* располагается миграция «*moro/team-migrations-common:example*».
+
+Пример содержимого такого файла:
 
 ``` ini
-; This file is a example of using different filters and operations.
-
 [migration]
-; The time stamp of the file.
-; Used when sorting migrations for adding or rollback.
 created="2015-04-07 17:15 +0300"
-; Flag designation migration which makes invariable changes.
 permanent=false
 
 [filters]
-; Checking name of environment (can use mask here).
 environment="production.% or not production.%"
-; Checking of the existence of another active migration.
 migration="initialization.files.storage"
-; Check for service in the container.
 service="team-migrations.files-storage"
-; Check availability of the module (can use mask here).
 module="moro/team-migrations-common and symfony/%"
 
 [actions]
-; Because service definition not exists in section "migration",
-; we must define it for every linked script in actions section.
 a001="files-storage:scripts/init.vcs.ignore.php"
-; This is rollback script for migration script in "a001".
 r001="files-storage:scripts/free.vcs.ignore.php"
 ```
+
+Минимально необходимое наполнения файла миграции должно быть таким:
+
+``` ini
+[migration]
+created="2015-04-07 17:15 +0300"
+service="files-storage"
+
+[actions]
+a001="scripts/init.vcs.ignore.php"
+```
+
+Поле *created* содержит дату и время создания файла миграции. Данное поле необходимо для определения порядка применения или отката миграций.
+
+В поле *service* задаётся короткое название сервиса, отвечающего за работу с хранилищем данных, чья структура будет изменяться, и в котором будет сохранена информация о том что данная миграция была выполнена. Данное поле может отсутствовать, но в этом случае необходимо будет указывать название сервиса в каждой записи секции *actions*.
+
+Секция *actions* содержит список полей-шагов для обновления структуры хранилища данных (начинаются с буквы «**a**») и списка шагов для отката внесенных изменений (начинаются с буквы «**r**»). Каждому шагу обновления может соответствовать шаг отката, с аналогичным номером.
+
