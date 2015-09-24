@@ -110,3 +110,16 @@ return [ 'result' => 'Rollback '.$arguments['message'] ]
 /** @var $arguments *///* Arguments from apply script.
 $service->writeln($arguments['result']);
 ```
+
+Если есть необходимость создать точку фиксирования структуры хранилища данных, то необходимо в секцию *migration* файла миграции добавить параметр *permanent* с значением *true*.
+
+``` ini
+[migration]
+created="2015-04-07 17:15 +0300"
+permanent=true
+
+[actions]
+a001="files-storage:scripts/init.vcs.ignore.php"
+```
+
+Тогда данная и все более ранние миграции не будут отменяться, даже при удалении их файлов из кода проекта.
